@@ -1,0 +1,43 @@
+module github.com/gin-starter/gin-starter
+
+go 1.21
+
+require (
+	github.com/gin-gonic/gin v1.9.1
+	github.com/go-redis/redis/v8 v8.11.5
+	github.com/redisson/go-redisson/v9 v9.0.0
+	github.com/streadway/amqp v1.1.0
+	github.com/swaggo/gin-swagger v1.6.0
+	github.com/swaggo/swag v1.16.2
+	github.com/golang-jwt/jwt/v5 v5.0.0
+	github.com/tjfoc/gmsm v1.4.1
+	gorm.io/gorm v1.25.5
+	gorm.io/driver/mysql v1.5.2
+	github.com/aliyun/aliyun-oss-go-sdk v2.2.9+incompatible
+	github.com/minio/minio-go/v7 v7.0.63
+	github.com/gin-contrib/cors v1.4.0
+	github.com/gin-contrib/sessions v0.0.5
+	github.com/gin-contrib/secure v0.0.1
+	github.com/gin-contrib/pprof v0.0.0-20230808173857-913bea0be6d6
+	github.com/spf13/viper v1.17.0
+	github.com/sirupsen/logrus v1.9.3
+	github.com/robfig/cron/v3 v3.0.1
+	github.com/360EntSecGroup-Skylar/excelize/v2 v2.8.0
+	github.com/tealeg/xlsx/v3 v3.3.0
+	github.com/gorilla/oauth2 v0.0.0-20180821212356-dc2940a3a0ea
+	github.com/gorilla/sessions v1.2.1
+	github.com/gorilla/securecookie v1.1.1
+	github.com/gin-gonic/autotls v0.0.5
+	github.com/gin-contrib/static v0.0.1
+	github.com/gin-contrib/requestid v0.0.6
+	github.com/gin-contrib/timeout v0.0.3
+	github.com/gin-contrib/gzip v0.0.6
+	github.com/gin-contrib/logger v0.2.6
+	github.com/gin-contrib/expvar v0.0.1
+	github.com/gin-contrib/static v0.0.1
+	github.com/gin-contrib/requestid v0.0.6
+	github.com/gin-contrib/timeout v0.0.3
+	github.com/gin-contrib/gzip v0.0.6
+	github.com/gin-contrib/logger v0.2.6
+	github.com/gin-contrib/expvar v0.0.1
+)

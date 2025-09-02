@@ -1,0 +1,94 @@
+# 二进制文件
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# 测试二进制文件
+*.test
+
+# 输出目录
+dist/
+build/
+
+# 依赖目录
+vendor/
+
+# Go工作区文件
+go.work
+
+# IDE文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+temp/
+
+# 上传文件
+uploads/
+exports/
+
+# 配置文件（包含敏感信息）
+config/config.yaml
+.env
+.env.local
+.env.*.local
+
+# 证书文件
+*.pem
+*.key
+*.crt
+*.p12
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# 缓存文件
+.cache/
+*.cache
+
+# 覆盖率报告
+coverage.txt
+coverage.html
+
+# 性能分析文件
+*.prof
+*.pprof
+
+# 备份文件
+*.bak
+*.backup
+*.old
+
+# 压缩文件
+*.zip
+*.tar.gz
+*.rar
+
+# 其他
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
