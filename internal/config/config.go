@@ -38,7 +38,8 @@ type AppConfig struct {
 
 // DatabaseConfig 数据库配置
 type DatabaseConfig struct {
-	Default DatabaseSourceConfig            `mapstructure:"default"`
+	Enabled bool                        `mapstructure:"enabled"`
+	Default DatabaseSourceConfig        `mapstructure:"default"`
 	Sources map[string]DatabaseSourceConfig `mapstructure:"sources"`
 }
 
@@ -59,15 +60,16 @@ type DatabaseSourceConfig struct {
 
 // RedisConfig Redis配置
 type RedisConfig struct {
-	Host         string `mapstructure:"host"`
-	Port         int    `mapstructure:"port"`
-	Password     string `mapstructure:"password"`
-	DB           int    `mapstructure:"db"`
-	PoolSize     int    `mapstructure:"pool_size"`
-	MinIdleConns int    `mapstructure:"min_idle_conns"`
-	DialTimeout  int    `mapstructure:"dial_timeout"`
-	ReadTimeout  int    `mapstructure:"read_timeout"`
-	WriteTimeout int    `mapstructure:"write_timeout"`
+	Enabled        bool   `mapstructure:"enabled"`
+	Host           string `mapstructure:"host"`
+	Port           int    `mapstructure:"port"`
+	Password       string `mapstructure:"password"`
+	DB             int    `mapstructure:"db"`
+	PoolSize       int    `mapstructure:"pool_size"`
+	MinIdleConns   int    `mapstructure:"min_idle_conns"`
+	DialTimeout    int    `mapstructure:"dial_timeout"`
+	ReadTimeout    int    `mapstructure:"read_timeout"`
+	WriteTimeout   int    `mapstructure:"write_timeout"`
 }
 
 // RedissonConfig Redisson配置

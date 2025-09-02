@@ -12,6 +12,14 @@ help:
 	@echo "  format       - 代码格式化"
 	@echo "  docker-build - 构建Docker镜像"
 	@echo "  docker-run   - 运行Docker容器"
+	@echo ""
+	@echo "数据库管理命令:"
+	@echo "  db-start     - 启动所有数据库服务"
+	@echo "  db-stop      - 停止所有数据库服务"
+	@echo "  db-restart   - 重启所有数据库服务"
+	@echo "  db-status    - 查看数据库服务状态"
+	@echo "  db-logs      - 查看数据库服务日志"
+	@echo "  db-clean     - 清理所有数据库容器和数据"
 
 # 构建项目
 build:
@@ -134,7 +142,7 @@ install-air:
 config-template:
 	@echo "创建配置文件模板..."
 	@if [ ! -f config/config.yaml ]; then \
-		cp config/config.yaml config/config.yaml.example; \
+		cp config/config.yaml.example config/config.yaml; \
 		echo "配置文件模板已创建: config/config.yaml.example"; \
 	else \
 		echo "配置文件已存在"; \
@@ -160,3 +168,76 @@ info:
 	@echo "  Go版本: $(shell go version)"
 	@echo "  模块: $(shell go list -m)"
 	@echo "  工作目录: $(PWD)"
+
+# 数据库管理命令
+db-start:
+	@echo "启动数据库服务..."
+	@if [ -f "scripts/db.sh" ]; then \
+		./scripts/db.sh start all; \
+	else \
+		echo "数据库管理脚本不存在"; \
+	fi
+
+db-stop:
+	@echo "停止数据库服务..."
+	@if [ -f "scripts/db.sh" ]; then \
+		./scripts/db.sh stop all; \
+	else \
+		echo "数据库管理脚本不存在"; \
+	fi
+
+db-restart:
+	@echo "重启数据库服务..."
+	@if [ -f "scripts/db.sh" ]; then \
+		./scripts/db.sh restart all; \
+	else \
+		echo "数据库管理脚本不存在"; \
+	fi
+
+db-status:
+	@echo "查看数据库服务状态..."
+	@if [ -f "scripts/db.sh" ]; then \
+		./scripts/db.sh status; \
+	else \
+		echo "数据库管理脚本不存在"; \
+	fi
+
+db-logs:
+	@echo "查看数据库服务日志..."
+	@if [ -f "scripts/db.sh" ]; then \
+		./scripts/db.sh logs; \
+	else \
+		echo "数据库管理脚本不存在"; \
+	fi
+
+db-clean:
+	@echo "清理数据库服务..."
+	@if [ -f "scripts/db.sh" ]; then \
+		./scripts/db.sh clean; \
+	else \
+		echo "数据库管理脚本不存在"; \
+	fi
+
+# 使用Docker Compose管理服务
+compose-up:
+	@echo "使用Docker Compose启动所有服务..."
+	@docker-compose up -d
+	@echo "所有服务启动完成"
+
+compose-down:
+	@echo "使用Docker Compose停止所有服务..."
+	@docker-compose down
+	@echo "所有服务已停止"
+
+compose-restart:
+	@echo "使用Docker Compose重启所有服务..."
+	@docker-compose restart
+	@echo "所有服务已重启"
+
+compose-logs:
+	@echo "查看Docker Compose服务日志..."
+	@docker-compose logs -f
+
+compose-status:
+	@echo "查看Docker Compose服务状态..."
+	@docker-compose ps

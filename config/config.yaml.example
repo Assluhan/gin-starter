@@ -12,6 +12,7 @@ app:
 
 # 数据库配置
 database:
+  enabled: true  # 是否启用数据库功能
   default:
     driver: "mysql"
     host: "localhost"
@@ -55,6 +56,7 @@ database:
 
 # Redis配置
 redis:
+  enabled: true  # 是否启用Redis功能
   host: "localhost"
   port: 6379
   password: ""
@@ -136,7 +138,7 @@ security:
   skip_urls:
     - "/api/v1/auth/login"
     - "/api/v1/auth/register"
-    - "/api/v1/health"
+    - "/api/v1/auth/health"
     - "/swagger/*"
 
 # 第三方登录配置

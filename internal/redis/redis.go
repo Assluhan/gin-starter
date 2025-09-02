@@ -20,6 +20,12 @@ var (
 
 // InitRedis 初始化Redis连接
 func InitRedis(cfg *config.Config) error {
+	// 检查是否启用Redis功能
+	if !cfg.Redis.Enabled {
+		logger.Info("Redis功能已禁用，跳过初始化")
+		return nil
+	}
+
 	// 初始化Redis客户端
 	Client = redis.NewClient(&redis.Options{
 		Addr:         cfg.Redis.GetRedisAddr(),

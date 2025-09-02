@@ -41,28 +41,48 @@ func main() {
 	// 设置Gin模式
 	gin.SetMode(cfg.App.Mode)
 
-	// 初始化数据库
-	if err := database.InitDatabase(cfg); err != nil {
-		logger.Fatalf("初始化数据库失败: %v", err)
-	}
-	defer database.Close()
-
-	// 初始化Redis
-	if err := redis.InitRedis(cfg); err != nil {
-		logger.Fatalf("初始化Redis失败: %v", err)
-	}
-	defer redis.Close()
-
-	// 初始化Redisson分布式锁
-	if err := redis.InitLockManager(&cfg.Redisson); err != nil {
-		logger.Warnf("初始化Redisson分布式锁失败: %v", err)
+	// 条件初始化数据库
+	if cfg.Database.Enabled {
+		if err := database.InitDatabase(cfg); err != nil {
+			logger.Fatalf("初始化数据库失败: %v", err)
+		}
+		defer database.Close()
+		logger.Info("数据库功能已启用")
+	} else {
+		logger.Info("数据库功能已禁用")
 	}
 
-	// 初始化RabbitMQ
-	if err := queue.InitRabbitMQ(&cfg.RabbitMQ); err != nil {
-		logger.Warnf("初始化RabbitMQ失败: %v", err)
+	// 条件初始化Redis
+	if cfg.Redis.Enabled {
+		if err := redis.InitRedis(cfg); err != nil {
+			logger.Fatalf("初始化Redis失败: %v", err)
+		}
+		defer redis.Close()
+		logger.Info("Redis功能已启用")
+
+		// 初始化Redisson分布式锁
+		if cfg.Redisson.Enabled {
+			if err := redis.InitLockManager(&cfg.Redisson); err != nil {
+				logger.Warnf("初始化Redisson分布式锁失败: %v", err)
+			} else {
+				logger.Info("Redisson分布式锁功能已启用")
+			}
+		}
+	} else {
+		logger.Info("Redis功能已禁用")
 	}
-	defer queue.CloseRabbitMQ()
+
+	// 条件初始化RabbitMQ
+	if cfg.RabbitMQ.Enabled {
+		if err := queue.InitRabbitMQ(&cfg.RabbitMQ); err != nil {
+			logger.Warnf("初始化RabbitMQ失败: %v", err)
+		} else {
+			logger.Info("RabbitMQ功能已启用")
+		}
+		defer queue.CloseRabbitMQ()
+	} else {
+		logger.Info("RabbitMQ功能已禁用")
+	}
 
 	// 初始化JWT管理器
 	jwtManager, err := auth.NewJWTManager(cfg)

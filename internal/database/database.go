@@ -20,6 +20,12 @@ var (
 
 // InitDatabase 初始化数据库连接
 func InitDatabase(cfg *config.Config) error {
+	// 检查是否启用数据库功能
+	if !cfg.Database.Enabled {
+		logger.Info("数据库功能已禁用，跳过初始化")
+		return nil
+	}
+
 	var err error
 
 	// 初始化默认数据库
@@ -45,7 +51,7 @@ func InitDatabase(cfg *config.Config) error {
 // initDBConnection 初始化单个数据库连接
 func initDBConnection(cfg *config.DatabaseSourceConfig) (*gorm.DB, error) {
 	dsn := cfg.GetDSN()
-	
+
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
 		NamingStrategy: schema.NamingStrategy{
 			SingularTable: true,

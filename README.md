@@ -5,8 +5,8 @@
 ## 🚀 特性
 
 - **Web框架**: 基于Gin的高性能HTTP框架
-- **数据库**: MySQL + GORM，支持多数据源
-- **缓存**: Redis + Redisson分布式锁
+- **数据库**: MySQL + GORM，支持多数据源，可配置启用/禁用
+- **缓存**: Redis + Redisson分布式锁，可配置启用/禁用
 - **消息队列**: RabbitMQ支持
 - **认证**: JWT认证，支持国密SM2算法
 - **安全**: XSS防护、CORS、限流、安全头等
@@ -16,6 +16,7 @@
 - **文档**: Swagger API文档
 - **配置**: YAML配置文件管理
 - **日志**: 结构化日志记录
+- **数据库管理**: 内置MySQL、Redis等服务的启停管理
 
 ## 📦 安装
 
@@ -45,6 +46,7 @@ app:
   mode: "debug"
 
 database:
+  enabled: true  # 是否启用数据库功能
   default:
     driver: "mysql"
     host: "localhost"
@@ -54,6 +56,7 @@ database:
     database: "my_app"
 
 redis:
+  enabled: true  # 是否启用Redis功能
   host: "localhost"
   port: 6379
   password: ""
@@ -65,7 +68,45 @@ jwt:
   algorithm: "sm2"
 ```
 
-### 3. 创建主程序
+### 3. 启动数据库服务
+
+#### 使用内置脚本（推荐）
+
+```bash
+# Linux/Mac
+./scripts/db.sh start all
+
+# Windows
+scripts\db.bat start all
+```
+
+#### 使用Makefile
+
+```bash
+# 启动所有数据库服务
+make db-start
+
+# 查看服务状态
+make db-status
+
+# 停止所有服务
+make db-stop
+```
+
+#### 使用Docker Compose
+
+```bash
+# 启动所有服务
+make compose-up
+
+# 查看服务状态
+make compose-status
+
+# 停止所有服务
+make compose-down
+```
+
+### 4. 创建主程序
 
 创建 `main.go` 文件：
 
@@ -89,14 +130,18 @@ func main() {
     // 初始化日志
     logger.InitLogger(cfg.Log.Level, cfg.Log.Format, cfg.Log.Output, nil)
 
-    // 初始化数据库
-    if err := database.InitDatabase(cfg); err != nil {
-        panic(err)
+    // 条件初始化数据库
+    if cfg.Database.Enabled {
+        if err := database.InitDatabase(cfg); err != nil {
+            panic(err)
+        }
     }
 
-    // 初始化Redis
-    if err := redis.InitRedis(cfg); err != nil {
-        panic(err)
+    // 条件初始化Redis
+    if cfg.Redis.Enabled {
+        if err := redis.InitRedis(cfg); err != nil {
+            panic(err)
+        }
     }
 
     // 启动服务器
@@ -104,7 +149,7 @@ func main() {
 }
 ```
 
-### 4. 运行项目
+### 5. 运行项目
 
 ```bash
 go run main.go
@@ -129,6 +174,7 @@ app:
 
 ```yaml
 database:
+  enabled: true                 # 是否启用数据库功能
   default:
     driver: "mysql"             # 数据库驱动
     host: "localhost"           # 数据库主机
@@ -154,6 +200,7 @@ database:
 
 ```yaml
 redis:
+  enabled: true                 # 是否启用Redis功能
   host: "localhost"             # Redis主机
   port: 6379                    # Redis端口
   password: ""                  # Redis密码
@@ -171,109 +218,108 @@ redisson:
   retry_interval: 1000          # 重试间隔(毫秒)
 ```
 
-### JWT配置
+## 🗄️ 数据库管理
 
-```yaml
-jwt:
-  enabled: true                 # 是否启用JWT
-  secret: "your-secret-key"     # 密钥(HS256算法)
-  expire_hours: 24              # 令牌过期时间(小时)
-  refresh_expire_hours: 168     # 刷新令牌过期时间(小时)
-  issuer: "gin-starter"         # 签发者
-  algorithm: "sm2"              # 算法: sm2, rs256, hs256
+### 内置脚本管理
 
-sm2:
-  private_key: ""               # SM2私钥
-  public_key: ""                # SM2公钥
+项目提供了完整的数据库服务管理脚本，支持MySQL、Redis、RabbitMQ、MinIO等服务的启停管理。
+
+#### Linux/Mac 使用
+
+```bash
+# 启动所有服务
+./scripts/db.sh start all
+
+# 启动特定服务
+./scripts/db.sh start mysql
+./scripts/db.sh start redis
+
+# 停止服务
+./scripts/db.sh stop all
+./scripts/db.sh stop mysql
+
+# 重启服务
+./scripts/db.sh restart all
+
+# 查看服务状态
+./scripts/db.sh status
+
+# 查看服务日志
+./scripts/db.sh logs
+./scripts/db.sh logs mysql
+
+# 清理所有容器和数据
+./scripts/db.sh clean
 ```
 
-### 安全配置
+#### Windows 使用
 
-```yaml
-security:
-  xss:
-    enabled: true               # 是否启用XSS防护
-    white_list: []              # 白名单
+```batch
+# 启动所有服务
+scripts\db.bat start all
 
-  cors:
-    enabled: true               # 是否启用CORS
-    allowed_origins: ["*"]      # 允许的源
-    allowed_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
-    allowed_headers: ["*"]      # 允许的请求头
-    allow_credentials: true     # 是否允许携带凭证
+# 启动特定服务
+scripts\db.bat start mysql
+scripts\db.bat start redis
 
-  rate_limit:
-    enabled: true               # 是否启用限流
-    requests_per_minute: 100    # 每分钟请求数
+# 停止服务
+scripts\db.bat stop all
 
-  skip_urls:                    # 跳过认证的URL
-    - "/api/v1/auth/login"
-    - "/api/v1/health"
-    - "/swagger/*"
+# 查看服务状态
+scripts\db.bat status
 ```
 
-### 第三方登录配置
+### Makefile 管理
 
-```yaml
-oauth:
-  github:
-    enabled: false              # 是否启用GitHub登录
-    client_id: "your-client-id"
-    client_secret: "your-client-secret"
-    redirect_url: "http://localhost:8080/api/v1/auth/github/callback"
+```bash
+# 启动数据库服务
+make db-start
 
-  gitee:
-    enabled: false              # 是否启用Gitee登录
-    client_id: "your-client-id"
-    client_secret: "your-client-secret"
-    redirect_url: "http://localhost:8080/api/v1/auth/gitee/callback"
+# 停止数据库服务
+make db-stop
 
-  wechat_open:
-    enabled: false              # 是否启用微信登录
-    app_id: "your-app-id"
-    app_secret: "your-app-secret"
-    redirect_url: "http://localhost:8080/api/v1/auth/wechat/callback"
+# 重启数据库服务
+make db-restart
 
-  qq:
-    enabled: false              # 是否启用QQ登录
-    app_id: "your-app-id"
-    app_key: "your-app-key"
-    redirect_url: "http://localhost:8080/api/v1/auth/qq/callback"
+# 查看服务状态
+make db-status
 
-  dingtalk:
-    enabled: false              # 是否启用钉钉登录
-    app_key: "your-app-key"
-    app_secret: "your-app-secret"
-    redirect_url: "http://localhost:8080/api/v1/auth/dingtalk/callback"
+# 查看服务日志
+make db-logs
+
+# 清理服务
+make db-clean
 ```
 
-### OSS配置
+### Docker Compose 管理
 
-```yaml
-oss:
-  default: "aliyun"             # 默认存储类型: aliyun, minio, local
+```bash
+# 启动所有服务
+make compose-up
 
-  aliyun:
-    enabled: true               # 是否启用阿里云OSS
-    endpoint: "oss-cn-hangzhou.aliyuncs.com"
-    access_key_id: "your-access-key-id"
-    access_key_secret: "your-access-key-secret"
-    bucket_name: "your-bucket-name"
-    domain: "your-domain.com"
+# 停止所有服务
+make compose-down
 
-  minio:
-    enabled: false              # 是否启用MinIO
-    endpoint: "localhost:9000"
-    access_key_id: "your-access-key-id"
-    secret_access_key: "your-secret-access-key"
-    bucket_name: "your-bucket-name"
-    use_ssl: false
+# 重启所有服务
+make compose-restart
 
-  local:
-    enabled: false              # 是否启用本地存储
-    upload_path: "./uploads"    # 上传路径
-    max_file_size: 10485760    # 最大文件大小(字节)
+# 查看服务状态
+make compose-status
+
+# 查看服务日志
+make compose-logs
 ```
+
+### 服务端口
+
+| 服务 | 端口 | 说明 |
+|------|------|------|
+| MySQL | 3306 | 数据库服务 |
+| Redis | 6379 | 缓存服务 |
+| RabbitMQ | 5672 | 消息队列服务 |
+| RabbitMQ管理界面 | 15672 | Web管理界面 (guest/guest) |
+| MinIO | 9000 | 对象存储服务 |
+| MinIO控制台 | 9001 | Web控制台 (minioadmin/minioadmin) |
 
 ## 🔧 使用示例
 
@@ -410,10 +456,19 @@ gin-starter/
 ├── pkg/                   # 公共包
 │   ├── logger/            # 日志包
 │   └── utils/             # 工具包
-├── docs/                  # 文档
-├── examples/              # 示例代码
-├── go.mod                 # Go模块文件
-└── README.md              # 说明文档
+├── scripts/                # 管理脚本
+│   ├── db.sh              # 数据库管理脚本(Linux/Mac)
+│   ├── db.bat             # 数据库管理脚本(Windows)
+│   ├── start.sh           # 启动脚本(Linux/Mac)
+│   └── start.bat          # 启动脚本(Windows)
+├── docker/                 # Docker配置
+├── docs/                   # 文档
+├── examples/               # 示例代码
+├── go.mod                  # Go模块文件
+├── Makefile                # 构建脚本
+├── Dockerfile              # 容器化
+├── docker-compose.yml      # 本地开发环境
+└── README.md               # 说明文档
 ```
 
 ## 🚀 部署
