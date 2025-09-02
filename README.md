@@ -21,7 +21,7 @@
 ## 📦 安装
 
 ```bash
-go get github.com/gin-starter/gin-starter
+go get github.com/Assluhan/gin-starter
 ```
 
 ## 🏃‍♂️ 快速开始
@@ -32,7 +32,7 @@ go get github.com/gin-starter/gin-starter
 mkdir my-project
 cd my-project
 go mod init my-project
-go get github.com/gin-starter/gin-starter
+go get github.com/Assluhan/gin-starter
 ```
 
 ### 2. 创建配置文件
@@ -114,10 +114,10 @@ make compose-down
 package main
 
 import (
-    "github.com/gin-starter/gin-starter/internal/config"
-    "github.com/gin-starter/gin-starter/internal/database"
-    "github.com/gin-starter/gin-starter/internal/redis"
-    "github.com/gin-starter/gin-starter/pkg/logger"
+    "github.com/Assluhan/gin-starter/internal/config"
+    "github.com/Assluhan/gin-starter/internal/database"
+    "github.com/Assluhan/gin-starter/internal/redis"
+    "github.com/Assluhan/gin-starter/pkg/logger"
 )
 
 func main() {
@@ -326,7 +326,7 @@ make compose-logs
 ### 数据库操作
 
 ```go
-import "github.com/gin-starter/gin-starter/internal/database"
+import "github.com/Assluhan/gin-starter/internal/database"
 
 // 获取默认数据库连接
 db := database.GetDB()
@@ -347,7 +347,7 @@ err := database.Transaction(func(tx *gorm.DB) error {
 ### Redis操作
 
 ```go
-import "github.com/gin-starter/gin-starter/internal/redis"
+import "github.com/Assluhan/gin-starter/internal/redis"
 
 // 设置值
 err := redis.Set(ctx, "key", "value", time.Hour)
@@ -365,7 +365,7 @@ exists, err := redis.Exists(ctx, "key")
 ### 分布式锁
 
 ```go
-import "github.com/gin-starter/gin-starter/internal/redis"
+import "github.com/Assluhan/gin-starter/internal/redis"
 
 // 获取锁管理器
 lockManager := redis.GetLockManager()
@@ -386,7 +386,7 @@ err := lockManager.WithLockTimeout("lock_name", 5*time.Second, 30*time.Second, f
 ### JWT认证
 
 ```go
-import "github.com/gin-starter/gin-starter/internal/auth"
+import "github.com/Assluhan/gin-starter/internal/auth"
 
 // 创建JWT管理器
 jwtManager, err := auth.NewJWTManager(cfg)
@@ -404,7 +404,7 @@ newToken, err := jwtManager.RefreshToken(refreshToken)
 ### 中间件使用
 
 ```go
-import "github.com/gin-starter/gin-starter/internal/middleware"
+import "github.com/Assluhan/gin-starter/internal/middleware"
 
 // 创建认证中间件
 authMiddleware := middleware.NewAuthMiddleware(jwtManager, cfg)
